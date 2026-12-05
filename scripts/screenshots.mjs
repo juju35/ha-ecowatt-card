@@ -111,11 +111,17 @@ async function openCard(browser, { file, type, config, theme, width, variant }) 
   return page;
 }
 
-// Every animation of the page: those of the document and of the card's shadow root (document.getAnimations() leaves
-// out the shadow trees).
+// Every animation of the page: those of the document and of every shadow root, nested ones included
+// (document.getAnimations() leaves out the shadow trees). A root's getAnimations() also includes the animations of
+// ::before / ::after, which Element.getAnimations() leaves out.
 const ANIMATIONS = () => {
-  const card = document.querySelector("#root").firstElementChild.shadowRoot;
-  return [document, card].flatMap((r) => r.getAnimations());
+  const out = new Set();
+  const walk = (root) => {
+    for (const a of root.getAnimations()) out.add(a);
+    for (const el of root.querySelectorAll("*")) if (el.shadowRoot) walk(el.shadowRoot);
+  };
+  walk(document);
+  return [...out];
 };
 
 // Clicks the card's elements matching each selector, in turn. A mouse click (detail 1), not .click(): a keyboard-like
@@ -134,7 +140,11 @@ async function clickAll(page, selectors = []) {
   }
 }
 
-const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+// --disable-partial-raster: whole tiles are repainted, so anti-aliased edges never depend on the frames drawn before.
+const browser = await chromium.launch({
+  args: ["--disable-partial-raster"],
+  ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
+});
 for (const s of shots) {
   const page = await openCard(browser, s);
   await page.waitForTimeout(300);
