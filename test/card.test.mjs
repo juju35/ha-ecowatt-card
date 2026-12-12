@@ -352,3 +352,49 @@ test("review: an all-day calendar event is read at local midnight, a stale calen
   ed._config = { days: ["sensor.a"] };
   assert.equal(ed._schema().some((f) => f.name === "days"), true);
 });
+
+test("visual editor: schema and labels set again once the language's translations are in", () => {
+  const Editor = ew.element("ecowatt-card-editor");
+  const doc = ew.window.document;
+  const create = doc.createElement;
+  let form;
+  doc.createElement = (tag) => (form = { tag, addEventListener() {} });
+  // Until its file has loaded, a language reads the English texts (scripts/i18n-split.mjs).
+  const fr = { ...ew.STRINGS.fr };
+  for (const k of Object.keys(fr)) ew.STRINGS.fr[k] = ew.STRINGS.en[k];
+  try {
+    const ed = new Editor();
+    const config = { type: "custom:ecowatt-card", language: "fr" };
+    ed.setConfig(config);
+    ed.hass = makeHass();
+    const [schema, label] = [form.schema, form.computeLabel];
+    assert.equal(label({ name: "language" }), ew.STRINGS.en.language);
+    Object.assign(ew.STRINGS.fr, fr);
+    // The redraw the translations loader asks for once the file is in.
+    ed.setConfig(config);
+    assert.notEqual(form.schema, schema);
+    assert.notEqual(form.computeLabel, label);
+    assert.ok(JSON.stringify(form.schema).includes(JSON.stringify(fr.lang_auto)));
+    assert.equal(form.computeLabel({ name: "language" }), fr.language);
+  } finally {
+    doc.createElement = create;
+    Object.assign(ew.STRINGS.fr, fr);
+  }
+});
+
+test("charter: no filled button — an outline on a see-through face, at rest and active, the popup's too", async () => {
+  for (const Card of [EcoWattCard, EcoWattMiniCard]) {
+    const { html } = await mount({}, "default", Card);
+    const css = [...html().matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join("\n");
+    for (const [, sel, body] of css.matchAll(/([^{}]*\.(?:btn|preset)\b[^{}]*)\{([^}]*)\}/g)) {
+      if (/:hover/.test(sel)) continue;
+      const bg = body.match(/background(?:-color)?:\s*([^;]+)/);
+      if (bg) assert.equal(bg[1].trim(), "transparent", `${sel.trim()} is filled: ${bg[1]}`);
+    }
+    const btn = css.match(/\.btn \{([^}]*)\}/)[1];
+    assert.match(btn, /border: 1px solid color-mix\(in srgb, var\(--primary-text-color, #212121\) 18%, transparent\)/);
+    assert.match(btn, /border-radius: 18px/);
+    assert.match(css, /\.btn\.primary \{ border-color: color-mix\(in srgb, var\(--ew-accent\) 60%, transparent\)/);
+    if (/\.tile \{/.test(css)) assert.match(css, /\.tile \{[^}]*border-radius: 10px/);
+  }
+});

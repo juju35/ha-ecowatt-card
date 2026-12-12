@@ -42,16 +42,18 @@ export const BASE_STYLE = `
   .name { font-size: 16px; font-weight: 500; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sub { font-size: 12px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .warning { padding: 16px; color: color-mix(in srgb, var(--ew-warn) 50%, var(--primary-text-color)); }
-  /* Buttons as on the other cards: a smoked-glass background (never a filled color), the icon in the accent color. */
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; cursor: pointer; font: inherit; font-size: 13px;
-         font-weight: 500; padding: 6px 12px; border-radius: 18px; background: var(--secondary-background-color, rgba(127,127,127,.12));
+  /* No filled button (ha-* charter): an outline on a see-through face, the icon in the accent color for the useful
+     one; the padding is 1 px less than before the outline, so the buttons keep their size. */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; font: inherit; font-size: 13px;
+         font-weight: 500; padding: 5px 11px; border-radius: 18px; box-sizing: border-box; background: transparent;
+         border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent);
          color: var(--primary-text-color); min-width: 0; }
   .btn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .btn:not(:disabled):hover { background: color-mix(in srgb, var(--ew-accent) 12%, var(--secondary-background-color, rgba(127,127,127,.12))); }
-  .btn .icon { width: 18px; height: 18px; color: var(--ew-accent); }
-  .btn.primary { background: color-mix(in srgb, var(--ew-accent) 16%, transparent); color: var(--ew-accent-text); }
-  .btn.primary:not(:disabled):hover { background: color-mix(in srgb, var(--ew-accent) 24%, transparent); }
-  .btn.active { background: color-mix(in srgb, var(--ew-active) 16%, transparent); color: color-mix(in srgb, var(--ew-active) 50%, var(--primary-text-color)); }
+  .btn:not(:disabled):hover { background: color-mix(in srgb, var(--ew-accent) 8%, transparent); border-color: color-mix(in srgb, var(--ew-accent) 40%, transparent); }
+  .btn .icon { width: 18px; height: 18px; }
+  .btn.primary { border-color: color-mix(in srgb, var(--ew-accent) 60%, transparent); color: color-mix(in srgb, var(--ew-accent) 40%, var(--primary-text-color, #212121)); }
+  .btn.primary .icon { color: var(--ew-accent); }
+  .btn.active { border-color: color-mix(in srgb, var(--ew-active) 60%, transparent); color: color-mix(in srgb, var(--ew-active) 40%, var(--primary-text-color, #212121)); }
   .btn.active .icon { color: var(--ew-active); }
   .btn.round { width: 36px; height: 36px; padding: 0; border-radius: 50%; flex: none; }
   .btn:disabled { opacity: .45; cursor: default; }
@@ -146,10 +148,9 @@ export const DIALOG_STYLE = `
   .stepper .val { font-size: 28px; font-weight: 400; min-width: 4ch; text-align: center; }
   .stepper .val small { font-size: 14px; color: var(--secondary-text-color); margin-left: 2px; }
   .presets { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-  .preset { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 14px; cursor: pointer; color: var(--primary-text-color);
-            background: transparent; border: 1px solid color-mix(in srgb, var(--primary-text-color) 16%, transparent); }
-  .preset.on { border-color: color-mix(in srgb, var(--ew-accent) 60%, transparent); color: var(--ew-accent-text); font-weight: 500;
-               background: color-mix(in srgb, var(--ew-accent) 10%, transparent); }
+  .preset { font: inherit; font-size: 13px; font-weight: 500; padding: 4px 10px; border-radius: 18px; box-sizing: border-box; cursor: pointer; color: var(--primary-text-color);
+            background: transparent; border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); }
+  .preset.on { border-color: color-mix(in srgb, var(--ew-accent) 60%, transparent); color: color-mix(in srgb, var(--ew-accent) 40%, var(--primary-text-color, #212121)); }
   .field { font: inherit; font-size: 15px; width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px; color: var(--primary-text-color);
            background: transparent; border: 1px solid color-mix(in srgb, var(--primary-text-color) 20%, transparent); }
   .field:focus { outline: 2px solid var(--primary-color, var(--ew-accent)); outline-offset: -1px; }
