@@ -78,9 +78,6 @@ export class EditorBase extends HTMLElement {
     const defaults = { ...Object.fromEntries(toggles), ...this.constructor.defaults };
     if (!this._form) {
       this._form = document.createElement("ha-form");
-      // A field's label is its `<name>_field` text when the card also uses `<name>` for something else (a section).
-      this._form.computeLabel = (s) => t(this._hass, this._config, STRINGS.en[`${s.name}_field`] ? `${s.name}_field` : s.name);
-      this._form.computeHelper = (s) => (STRINGS.en[`${s.name}_helper`] ? t(this._hass, this._config, `${s.name}_helper`) : undefined);
       this._form.addEventListener("value-changed", (ev) => {
         ev.stopPropagation();
         const config = { ...ev.detail.value };
@@ -98,10 +95,17 @@ export class EditorBase extends HTMLElement {
       this._formConfig = this._config;
       this._form.data = { ...defaults, ...this._config };
     }
-    const l = lang(this._hass, this._config);
-    if (this._schemaLang !== l) {
-      this._schemaLang = l;
-      this._form.schema = this._schema();
+    // The schema carries translated option labels: it is set again when they change too, e.g. once the language's
+    // translations have loaded after a first render in English, with new label functions so that the field names
+    // are translated again as well.
+    const schema = this._schema();
+    const schemaKey = JSON.stringify([lang(this._hass, this._config), schema]);
+    if (this._schemaKey !== schemaKey) {
+      this._schemaKey = schemaKey;
+      // A field's label is its `<name>_field` text when the card also uses `<name>` for something else (a section).
+      this._form.computeLabel = (s) => t(this._hass, this._config, STRINGS.en[`${s.name}_field`] ? `${s.name}_field` : s.name);
+      this._form.computeHelper = (s) => (STRINGS.en[`${s.name}_helper`] ? t(this._hass, this._config, `${s.name}_helper`) : undefined);
+      this._form.schema = schema;
     }
   }
 }
