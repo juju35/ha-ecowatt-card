@@ -108,7 +108,7 @@ export const ewSceneSvg = () => {
   return `<svg class="ew-scene" viewBox="0 0 200 80" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false">
     <g class="ew-night">${stars}<circle class="ew-moon" cx="30" cy="14" r="5.5"/><circle class="ew-moon-cut" cx="32.5" cy="12" r="4.5"/></g>
     <g class="ew-day"><circle class="ew-glow" cx="30" cy="14" r="9"/><circle class="ew-sun" cx="30" cy="14" r="6"/></g>
-    <g transform="translate(70 12)"><path class="ew-cloud" d="M-14,4 C-17,4 -18,0 -14.5,-1 C-14,-5 -8,-6 -6,-3 C-4,-8 4,-8 5,-2 C9,-3 12,0 10,4 Z"/></g>
+    <g transform="translate(70 12)"><g class="ew-cloud"><g transform="scale(.55)"><g class="puff"><circle cx="-17" cy="0" r="7.5"/><circle cx="-8" cy="-7" r="9.5"/><circle cx="5" cy="-10" r="12"/><circle cx="17" cy="-3" r="9"/><circle cx="25" cy="2" r="5.6"/><rect x="-25" y="-2" width="56" height="9.6" rx="4.8"/></g><path class="hi" d="M-15 -6a9 9 0 0 1 9 -7M-1 -17a11 11 0 0 1 9 -2.4"/><path class="lo" d="M-7 3a7 7 0 0 1 9 -5M9 4a8 8 0 0 1 9 -6"/></g></g></g>
     <path class="ew-hill far" d="M0,80 C30,70 60,64 100,66 C140,68 170,60 200,62 L200,80Z"/>
     <path class="ew-hill" d="M0,80 C40,74 90,75 200,72 L200,80Z"/>
     ${turbines}${pylons}
@@ -135,8 +135,9 @@ export const EW_BANNER_STYLE = `
   .ew-star { fill: #fff; opacity: .8; } .ew-star.tw { animation: ew-twinkle 3.2s ease-in-out infinite alternate; }
   .ew-moon { fill: #f3eed2; } .ew-moon-cut { fill: #13254a; }
   .ew-sun { fill: #ffd65a; } .ew-glow { fill: #ffd65a; opacity: .28; }
-  .ew-cloud { fill: #fff; opacity: .92; animation: ew-drift 4s ease-in-out infinite alternate; }
-  .night .ew-cloud { opacity: .1; }
+  .ew-cloud .puff { fill: #f1f7fd; } .ew-cloud .hi, .ew-cloud .lo { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; } .ew-cloud .lo { stroke: #b7cfe6; opacity: .75; }
+  .ew-cloud { animation: ew-drift 4s ease-in-out infinite alternate; }
+  .night .ew-cloud .puff { fill: #485c7e; } .night .ew-cloud .hi { opacity: .22; } .night .ew-cloud .lo { stroke: #2c3c5b; }
   .ew-hill { fill: #86c27f; } .ew-hill.far { fill: #a7d39f; }
   .night .ew-hill { fill: #17303d; } .night .ew-hill.far { fill: #1d3a4a; }
   .ew-pylon { stroke: #5f6b7a; stroke-width: 1.2; fill: none; stroke-linejoin: round; } .night .ew-pylon { stroke: #7d8793; }
