@@ -27,6 +27,7 @@ export const LANGUAGES = [
   ["sl", "Slovenščina"],
   ["lv", "Latviešu"],
   ["el", "Ελληνικά"],
+  ["ja", "日本語"],
 ];
 
 // An editor is a ha-form: `fields` (the card's options), `toggles` ([name, default] booleans), `defaults` (options

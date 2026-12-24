@@ -3,6 +3,7 @@
 // ---------------------------------------------------------------------------
 import { VERSION } from "./core.js";
 import { asList, t } from "./helpers.js";
+import { JP_SOURCE } from "./levels-discovery.js";
 import { EditorBase } from "./visual-editors.js";
 import { register } from "./register.js";
 import { EcoWattCard, EcoWattMiniCard } from "./cards.js";
@@ -23,18 +24,23 @@ export class EcoWattCardEditor extends EditorBase {
   }
 
   static get defaults() {
-    return { illustration_theme: "auto" };
+    return { source: "ecowatt", illustration_theme: "auto" };
   }
 
   _fields() {
     const tr = (k) => t(this._hass, this._config, k);
     // `days` written as objects ({ entity, attribute }) is YAML-only: the entity picker would drop the attributes.
     const days = asList(this._config.days);
+    const source = { name: "source", selector: { select: { mode: "dropdown", options: ["ecowatt", JP_SOURCE].map((value) => ({ value, label: tr(`source_${value}`) })) } } };
+    const theme = { name: "illustration_theme", selector: { select: { mode: "dropdown", options: ["auto", "day", "night"].map((value) => ({ value, label: tr(`theme_${value}`) })) } } };
+    // Japan, chosen with `source: denki_yoho`: only its options are listed.
+    if (this._config.source === JP_SOURCE) return [source, { name: "area", selector: { text: {} } }, theme];
     return [
+      source,
       ...(days.every((d) => typeof d === "string") ? [{ name: "days", selector: { entity: { multiple: true, domain: "sensor" } } }] : []),
       { name: "now", selector: { entity: { domain: "sensor" } } },
       { name: "calendar", selector: { entity: { domain: "calendar" } } },
-      { name: "illustration_theme", selector: { select: { mode: "dropdown", options: ["auto", "day", "night"].map((value) => ({ value, label: tr(`theme_${value}`) })) } } },
+      theme,
     ];
   }
 }

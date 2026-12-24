@@ -14,7 +14,8 @@
 
 <p align="center">
   <a href="https://www.monecowatt.fr"><img src="https://raw.githubusercontent.com/juju35/ha-ecowatt-card/main/images/rte_ecowatt.png" alt="RTE EcoWatt" width="64"></a>&nbsp;&nbsp;
-  <a href="https://www.myelectricaldata.fr"><img src="https://raw.githubusercontent.com/juju35/ha-ecowatt-card/main/images/myelectricaldata.png" alt="MyElectricalData" width="64"></a>
+  <a href="https://www.myelectricaldata.fr"><img src="https://raw.githubusercontent.com/juju35/ha-ecowatt-card/main/images/myelectricaldata.png" alt="MyElectricalData" width="64"></a>&nbsp;&nbsp;
+  <a href="https://github.com/AudricSan/ha-eco2mix"><img src="https://raw.githubusercontent.com/juju35/ha-ecowatt-card/main/images/eco2mix.png" alt="éCO2mix" width="64"></a>
 </p>
 
 Lovelace cards for Home Assistant for **EcoWatt**, the signal of the French electricity grid published by [RTE](https://www.monecowatt.fr): the **level now**, **today and tomorrow hour by hour** (normal, low-carbon, tight grid, power cuts), the **next days** and the **next tight period**, from the [My EcoWatt by RTE](https://github.com/kamaradclimber/rte-ecowatt), [ecowatt](https://github.com/adetante/ha-ecowatt) or [MyElectricalData](https://github.com/MyElectricalData/myelectricaldata_import) integrations.
@@ -33,6 +34,7 @@ The sensors are **discovered automatically** from the Home Assistant entity regi
 - The four EcoWatt levels, each with its colour, icon and word: **low-carbon** electricity (teal leaf), **normal** (green), **tight grid** (orange, hatched: cuts possible, save power) and **power cuts** (red, hatched the other way); the hatching tells the levels apart without the colours
 - **A 24-hour dial** of today: each hour round the clock in its level's colour, past hours faded, the hand on the current hour and the level now in the middle; a wave goes out of it while the grid is tight, its icon blinks during power cuts (see [Animations](#animations))
 - **A 4-day forecast grid**: one row a day, 24 hours a row, the current hour outlined, past hours faded, with a legend of the levels shown; hover or focus an hour to read its hour and level
+- **Japan (でんき予報)**: with `source: denki_yoho` and the Japan sensors of the éCO2mix fork, the same card shows the utilization rate in % ("Normal · 87 %", "Tomorrow: tight grid, peak 94 %", the rate in each hour's tooltip), and its third level reads **Very tight**, not power cuts
 - The **tight hours** in words ("Tomorrow: tight 8 – 9 AM, 6 – 8 PM"), the **next tight period** ("Next tight period tomorrow 8:00 AM", "Tight grid now: save power")
 - **An animated illustrated header** (90 px, full and mini card): the title on the sky at the left, the grid at the right (wind turbines, pylons, power line) over a lawn strip; the pulse running along the line takes the level's colour (teal low-carbon, green normal, orange tight, red cuts), the turbines slow down as the grid tightens and stop during cuts, a beacon blinks on the middle pylon when the grid is tight or cut. Night picture with the dark theme (a light theme keeps the day picture after sunset), or forced with `illustration_theme`; `illustration: false` brings back the classic header
 - Header icon in a round badge, in the colour of the level now (grey when unknown), and a status chip under the title: **No alert**, **Tight tomorrow**, **Cuts today**…
@@ -50,6 +52,7 @@ The sensors are **discovered automatically** from the Home Assistant entity regi
 | <img src="https://raw.githubusercontent.com/juju35/ha-ecowatt-card/main/images/rte_ecowatt.png" alt="" width="16"> [My EcoWatt by RTE](https://github.com/kamaradclimber/rte-ecowatt) (custom, `rte_ecowatt`) | Its day sensors (today, and the days you added, up to D+3) with their level code; its sensor of the current hour; its calendar of tight hours (*Ecowatt downgraded level*), read for the hours of each day — and for the days without a sensor, so the default setup (today's sensor only) still shows 4 days |
 | <img src="https://raw.githubusercontent.com/juju35/ha-ecowatt-card/main/images/rte_ecowatt.png" alt="" width="16"> [ecowatt](https://github.com/adetante/ha-ecowatt) (custom, `ecowatt`) | Its four day sensors (`sensor.ecowatt_day_0` to `_3`, or by their name *Aujourd'hui*, *Demain*, *J+2*, *J+3* when renamed) and their hourly attributes `h0` to `h23` (Vert / Orange / Rouge) |
 | <img src="https://raw.githubusercontent.com/juju35/ha-ecowatt-card/main/images/myelectricaldata.png" alt="" width="16"> [MyElectricalData](https://github.com/MyElectricalData/myelectricaldata_import) (add-on, MQTT) | Its EcoWatt sensors `…ecowatt_j0` to `_j2` (level 1 to 3) and their `forecast` attribute, hour by hour |
+| <img src="https://raw.githubusercontent.com/juju35/ha-ecowatt-card/main/images/eco2mix.png" alt="" width="16"> [éCO2mix](https://github.com/AudricSan/ha-eco2mix) (custom fork, `eco2mix`) | With `source: denki_yoho` only, its **Japan** sensors (でんき予報, one set per zone): the hourly utilization rate in %, today's and tomorrow's peak rate. Found by their translation key (`jp_utilization`, `jp_peak_utilization`, `jp_tomorrow_peak_utilization`); with several zones, `area` picks one |
 | Any sensor | Listed in `days`: a level as a number (0 to 3) or a word (green / orange / red, vert / orange / rouge, normal, tight…), with its hours in attributes (`h0`…`h23`, a `forecast` map, or the attribute named by `attribute`) |
 
 The sensors of these integrations are found on their own. Details in [How it works](#how-it-works).
@@ -149,6 +152,8 @@ language: en
 | `days` | both | Automatic | Day sensors, today first: entity ids, or objects with `entity` and `attribute` (the attribute holding the day's hours — objects are YAML only); absent, the sensors of the [supported integrations](#supported-integrations) |
 | `now` | both | Automatic | Sensor of the level of the current hour (My EcoWatt by RTE: *Ecowatt level now*) |
 | `calendar` | both | Automatic | Calendar whose events are the tight hours (My EcoWatt by RTE: *Ecowatt downgraded level*) |
+| `source` | both | `ecowatt` | `ecowatt`: the French signal; `denki_yoho`: Japan (でんき予報). The card never switches on its own, whatever the sensors found; with `denki_yoho`, `days`, `now` and `calendar` are ignored |
+| `area` | both | First zone found | Japan only (éCO2mix, でんき予報): the zone to show, as the integration names it (`tokyo`, `kansai`…); without it, the first zone found, by name |
 | `show_hours` | both | `true` | Today's and tomorrow's rows in the forecast; with `false`, the calendar is not read |
 | `show_days` | both | `true` | The next days' rows in the forecast |
 | `illustration` | both | `true` | Animated illustrated header (the grid in the level's colour); `false`: the classic header |
@@ -191,6 +196,12 @@ Power cuts now (9 – 10 AM), tight around them:
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-ecowatt-card/main/screenshots/card-cut.png" alt="power cuts" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-ecowatt-card/main/screenshots/card-cut-dark.png" alt="power cuts dark" width="400"> |
 
+Japan (`source: denki_yoho`, from the éCO2mix fork): the rate in % next to the level, today's peak, tomorrow's peak with its hours not published yet:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-ecowatt-card/main/screenshots/card-japan.png" alt="japan card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-ecowatt-card/main/screenshots/card-japan-dark.png" alt="japan card dark" width="400"> |
+
 ### Mini card
 
 A small dial of today, the lines (today, tomorrow, the next tight period) and the strip of the day to watch: today, or tomorrow when only tomorrow is tight.
@@ -222,6 +233,7 @@ The cards read the Home Assistant entity registry instead of relying on entity i
 - **My EcoWatt by RTE**: a sensor whose period (`period_start` to `period_end`) is a day gives that day's level (`level_code`, else its text); one whose period is an hour gives that hour. The integration lists the tight hours in its calendar: the cards fetch its events for the four days shown (again when the calendar changes, and every 30 minutes), each event setting its hours to its level (*Le niveau ecowatt prévu est 2*). The other hours of a normal day are normal; a tight day whose hours are not published yet says so.
 - **ecowatt**: the four day sensors are numbered by their entity id (`…_day_0` to `_3`), and their attributes `h0` to `h23` give the hours; the day's level is its worst hour.
 - **MyElectricalData**: its sensors `…ecowatt_j0` to `_j2` give the level of the day, their `forecast` attribute (`"00 h": 1`…) the hours.
+- **éCO2mix (Japan, でんき予報)**: read with `source: denki_yoho` only. The sensors are found by their translation key and grouped by device, one zone per device (`area` picks it). The utilization rate of each hour comes from the `hourly` attribute of the utilization sensor: the published rate for a past hour, else demand over supply, and forecast over supply for an hour to come. The level is read from the rate with TEPCO's thresholds: normal below 92 %, tight from 92 %, very tight from 97 %; today's level is that of its peak rate, tomorrow's too (its hours are not published: the strip shows the peak's level, and the row only appears once the company has published it).
 - **Levels**: 0 is low-carbon electricity (RTE's *Situation normale – électricité faible émission de CO2*), 1 normal, 2 tight grid (cuts possible), 3 power cuts planned (or under way). Words are read in French and English (vert / orange / rouge, green, tight, coupures…).
 - **Level now**: the sensor of the current hour, else the current hour of today, else today's level. The **next tight period** is the first hour from now at level 2 or 3.
 
@@ -273,6 +285,7 @@ The cards auto-detect the language from your Home Assistant settings. Currently 
 | Slovenščina | `sl` |
 | Latviešu | `lv` |
 | Ελληνικά | `el` |
+| 日本語 | `ja` |
 
 English is in the card's file; every other language is in its own small file (`ecowatt-card.i18n.<lang>.js`), loaded only when needed. Contributions for additional languages are welcome!
 

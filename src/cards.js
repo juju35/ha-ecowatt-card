@@ -5,8 +5,11 @@ import { LEVEL_CLASS, LEVEL_ICON, MAX_DAYS } from "./core.js";
 import { DAY_MS, ICONS, esc, fmtTime, fmtWhen, moreInfo, parseTime, startOfDay, svgIcon } from "./helpers.js";
 import { BASE_STYLE, MINI_STYLE } from "./styles.js";
 import { CardBase, withMini } from "./card-base.js";
-import { hoursFromAttributes, levelOf, resolve, worst } from "./levels-discovery.js";
+import { JP_SOURCE, hoursFromAttributes, jpLevel, jpNum, jpRates, levelOf, resolve, worst } from "./levels-discovery.js";
 import { ECO_STYLE, EW_BANNER_STYLE, ewIsNight, ewSceneSvg } from "./styles-2.js";
+
+// The texts that name a power cut: from Japan's でんき予報 the third level is "very tight", never a cut (jp_<key>).
+export const JP_LABEL_KEYS = new Set(["level_3", "now_3", "day_3", "chip_cut", "day_cut_hours", "next_cut", "cut_now", "hours_unknown"]);
 
 export class EcoWattCard extends CardBase {
   static getConfigElement() {
@@ -22,7 +25,16 @@ export class EcoWattCard extends CardBase {
   }
 
   _entityIds(m) {
-    return [...m.days.map((d) => d.entity), ...m.hourly.map((h) => h.entity), m.calendar, m.now].filter(Boolean);
+    return [...m.days.map((d) => d.entity), ...m.hourly.map((h) => h.entity), m.calendar, m.now, m.jp?.peak, m.jp?.tomorrow].filter(Boolean);
+  }
+
+  _t(key, vars) {
+    return super._t(this._model?.source === "eco2mix_jp" && JP_LABEL_KEYS.has(key) ? `jp_${key}` : key, vars);
+  }
+
+  // A utilization rate as the card's language writes it: "87", "86.5", "86,5".
+  _pct(v) {
+    return new Intl.NumberFormat(this._locale(), { maximumFractionDigits: 1 }).format(v);
   }
 
   _extraDeps() {
@@ -66,7 +78,42 @@ export class EcoWattCard extends CardBase {
   }
 
   // The days shown, each { date, entity, level, hours: [24 levels | null] | null, message }.
+  // Japan (でんき予報): today's hours from the `hourly` attribute of the utilization sensor, the day's level from its
+  // peak sensor; tomorrow only has its peak, and no row until the company has published it.
+  _jpDays(m) {
+    const today = startOfDay(Date.now());
+    const { utilization, peak, tomorrow } = m.jp;
+    const util = this._s(utilization);
+    const out = [];
+    // "17:00〜18:00" as the card's hours: "5 – 6 PM".
+    const slot = (raw, date) => {
+      const x = /^\s*(\d{1,2}):(\d{2})\s*[〜～~–-]\s*(\d{1,2}):(\d{2})\s*$/.exec(String(raw ?? ""));
+      if (!x) return null;
+      const f = this._hourFmt();
+      const a = new Date(date + (Number(x[1]) * 60 + Number(x[2])) * 6e4);
+      const b = new Date(date + (Number(x[3]) * 60 + Number(x[4])) * 6e4);
+      return f.formatRange ? f.formatRange(a, b) : `${f.format(a)}–${f.format(b)}`;
+    };
+    if (util) {
+      const ps = this._s(peak);
+      const rates = jpRates(util.attributes?.hourly, today);
+      const hours = rates ? rates.map(jpLevel) : null;
+      const pk = jpNum(ps?.state);
+      // The day's level is its peak's; its hours keep their own, so a tight day can have normal hours only.
+      out[0] = { date: today, entity: utilization, level: jpLevel(pk) ?? (hours ? worst(hours) : null), hours, rates, jp: true, peak: pk, slot: slot(ps?.attributes?.peak_utilization_slot, today), message: null };
+    }
+    const ts = this._s(tomorrow);
+    const tp = jpNum(ts?.state);
+    const date = startOfDay(today + 1.5 * DAY_MS);
+    const published = parseTime(ts?.attributes?.tomorrow_peak_utilization_date);
+    if (tp !== null && (published === null || startOfDay(published) === date)) {
+      out[1] = { date, entity: tomorrow, level: jpLevel(tp), hours: null, rates: null, jp: true, peak: tp, slot: slot(ts.attributes?.tomorrow_peak_utilization_slot, date), message: null };
+    }
+    return out;
+  }
+
   _days(m) {
+    if (m.source === "eco2mix_jp") return this._jpDays(m);
     const today = startOfDay(Date.now());
     const out = [];
     for (const d of m.days) {
@@ -128,6 +175,12 @@ export class EcoWattCard extends CardBase {
 
   // The level of the current hour: the "now" sensor, else today's hours, else today's level.
   _nowLevel(m, days) {
+    if (m.source === "eco2mix_jp") {
+      const d = days[0];
+      if (!d) return { level: null, entity: null };
+      const pct = d.rates?.[new Date().getHours()] ?? null;
+      return { level: jpLevel(pct) ?? d.hours?.[new Date().getHours()] ?? d.level, entity: d.entity, pct };
+    }
     const ids = [m.now, ...m.hourly.filter((h) => h.at === null || Math.abs(h.at - Date.now()) < 3.6e6).map((h) => h.entity)].filter(Boolean);
     for (const id of ids) {
       const s = this._s(id);
@@ -187,7 +240,8 @@ export class EcoWattCard extends CardBase {
     if (day.level === null) return { cls: "idle", icon: ICONS.clock, text: this._t("day_unknown", { day: name }) };
     const ranges = this._rangesText(day, day.level === 3 ? 3 : 2);
     const key = `day_${day.level}`;
-    const text = ranges && day.level >= 2 ? this._t(day.level === 3 ? "day_cut_hours" : "day_tight_hours", { day: name, hours: ranges }) : this._t(key, { day: name });
+    let text = ranges && day.level >= 2 ? this._t(day.level === 3 ? "day_cut_hours" : "day_tight_hours", { day: name, hours: ranges }) : this._t(key, { day: name });
+    if (day.jp && day.peak !== null) text = this._t("jp_peak", { text, peak: this._pct(day.peak), slot: day.slot ? ` (${day.slot})` : "" });
     return { cls: LEVEL_CLASS[day.level], icon: ICONS[LEVEL_ICON[day.level]], text, entity: day.entity };
   }
 
@@ -217,7 +271,8 @@ export class EcoWattCard extends CardBase {
     else if (w >= 2) chip = { cls: LEVEL_CLASS[w], text: this._t(w === 3 ? "chip_cut" : "chip_tight", { day: this._dayName(alertDay.date).toLowerCase() }), entity: alertDay.entity };
     else chip = { cls: "ok", text: this._t("no_alert") };
     const gen = days.filter(Boolean).map((d) => parseTime(this._s(d.entity)?.attributes?.generation_time ?? this._s(d.entity)?.attributes?.generation_date) ?? parseTime(this._s(d.entity)?.last_changed));
-    const updated = gen.filter(Boolean).sort((a, b) => b - a)[0] ?? null;
+    const csv = m.jp ? parseTime(this._s(m.jp.utilization)?.attributes?.csv_updated) : null;
+    const updated = csv ?? gen.filter(Boolean).sort((a, b) => b - a)[0] ?? null;
     return { days, now, chip, next: this._nextTight(days), updated };
   }
 
@@ -234,7 +289,8 @@ export class EcoWattCard extends CardBase {
       const at = day.date + h * 3.6e6;
       const cls = l === null || l === undefined ? "none" : LEVEL_CLASS[l];
       const state = at + 3.6e6 <= nowH ? " past" : at <= nowH ? " now" : "";
-      const label = `${fmtTime(this._hass, this._config, at)} · ${l === null || l === undefined ? this._t("no_data") : this._t(`level_${l}`)}`;
+      const rate = day.rates?.[h] ?? null;
+      const label = `${fmtTime(this._hass, this._config, at)} · ${l === null || l === undefined ? this._t("no_data") : this._t(`level_${l}`)}${rate === null ? "" : ` · ${this._pct(rate)} %`}`;
       cells.push(
         mini
           ? `<div class="hour ${cls}${state}" title="${esc(label)}"></div>`
@@ -252,7 +308,9 @@ export class EcoWattCard extends CardBase {
   _notes(day) {
     if (!day || day.level === null || day.level < 2) return "";
     const out = [];
-    if (!this._rangesText(day)) out.push(`<div class="strip-note ${LEVEL_CLASS[day.level]}">${esc(this._t("hours_unknown"))}</div>`);
+    // Japan: only a day without hours has unknown hours (its peak can be tight while every hour is normal).
+    const unknown = day.jp ? !day.hours : !this._rangesText(day);
+    if (unknown) out.push(`<div class="strip-note ${LEVEL_CLASS[day.level]}">${esc(this._t("hours_unknown", { peak: day.peak == null ? "" : this._pct(day.peak) }))}</div>`);
     if (day.message) out.push(`<div class="strip-note ${LEVEL_CLASS[day.level]}">${esc(day.message)}</div>`);
     return out.join("");
   }
@@ -324,15 +382,22 @@ export class EcoWattCard extends CardBase {
     const [hx, hy] = pt(cur, 58);
     const [bx, by] = pt(cur, 17);
     const cls = l === null ? "idle" : LEVEL_CLASS[l];
-    const word = l === null ? this._t("no_data") : this._t(`now_${l}`);
+    const word = this._nowWord(sum);
     const target = sum.now.entity ? ` class="dial clickable"${moreInfo(sum.now.entity)}` : ` class="dial" role="img"`;
     return `<div${target} aria-label="${esc(word)}"><svg viewBox="0 0 120 120">${segs.join("")}${ticks.join("")}<line class="hand" x1="${bx}" y1="${by}" x2="${hx}" y2="${hy}"/></svg><div class="core ${cls}">${svgIcon(ICONS[LEVEL_ICON[l ?? 1]])}</div></div>`;
+  }
+
+  // "Normal"; from Japan "Normal · 87 %" (the rate of the current hour).
+  _nowWord(sum) {
+    const l = sum.now.level;
+    if (l === null) return this._t("no_data");
+    return `${this._t(`now_${l}`)}${sum.now.pct === undefined || sum.now.pct === null ? "" : ` · ${this._pct(sum.now.pct)} %`}`;
   }
 
   _hero(sum) {
     const l = sum.now.level;
     const cls = l === null ? "idle" : LEVEL_CLASS[l];
-    const word = l === null ? this._t("no_data") : this._t(`now_${l}`);
+    const word = this._nowWord(sum);
     return `<div class="hero">
       ${this._dial(sum)}
       <div class="hero-body"><span class="hero-kick">${esc(this._t("right_now", { time: fmtTime(this._hass, this._config, Date.now()) }))}</span><div class="big verdict ${cls}"><b>${esc(word)}</b></div>${this._lines(sum)}</div>
@@ -358,7 +423,8 @@ export class EcoWattCard extends CardBase {
   }
 
   _emptyKey(m) {
-    return m.days.length || m.calendar ? null : "no_data_found";
+    if (m.days.length || m.calendar) return null;
+    return this._config.source === JP_SOURCE ? "jp_no_entity" : "no_data_found";
   }
 
   _render() {

@@ -6,6 +6,7 @@ const twins = (list) => list.flatMap((s) => [{ ...s, theme: "light" }, { ...s, f
 export const shots = twins([
   { file: "card", type: "ecowatt-card", width: 460, config: {} },
   { file: "card-cut", type: "ecowatt-card", width: 460, config: { show_days: false }, variant: "cut" },
+  { file: "card-japan", type: "ecowatt-card", width: 460, config: { source: "denki_yoho" }, variant: "jp" },
   { file: "mini-card", type: "ecowatt-mini-card", width: 380, config: {} },
   { file: "mini-card-tight", type: "ecowatt-mini-card", width: 380, config: {}, variant: "tight" },
   { file: "mini-card-zoom", type: "ecowatt-mini-card", width: 460, config: {}, clicks: [".zoom"] },
