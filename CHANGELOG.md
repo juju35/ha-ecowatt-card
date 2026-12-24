@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0 - 2026-12-24
+
+### Features
+- **Japan (でんき予報)**, chosen with `source: denki_yoho` (**Source** in the visual editor; the card never switches on its own): the cards find the Japan sensors of the éCO2mix fork (by platform and translation key, grouped by device) and show them like the French signal, with the utilization rate in % added: "Normal · 87 %" in the hero, "Today: normal, peak 89 % (5 – 6 PM)" and "Tomorrow: tight grid, peak 94 %" in the lines, the rate in each hour's tooltip, and for tomorrow, whose hours are not published, a strip at the peak's level with its note. Levels follow TEPCO's thresholds (92 % tight, 97 % very tight) and the third level reads **Very tight** instead of power cuts, in every language. The new `area` option (in the visual editor too) picks the zone when there are several; the subtitle shows the update time of the CSV. Without `source: denki_yoho` the French card is unchanged, even with the Japan sensors installed.
+- **Japanese** (`ja`, 日本語): the cards and their visual editors, with TEPCO's wording for the levels (安定的, 厳しい, 非常に厳しい).
+
 ## 1.3.0 - 2026-12-22
 
 ### Features
