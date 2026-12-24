@@ -6,7 +6,7 @@ export const ECO_STYLE = `
   .low { --c: #00acc1; }
   /* The dial: the 24 hours of today round a clock, the hand on the current hour, the level in the middle. */
   .dial { position: relative; width: 120px; height: 120px; flex: none; }
-  .dial svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .dial > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .dial .seg { fill: none; stroke-width: 12; stroke: color-mix(in srgb, var(--c, var(--ew-idle)) 85%, transparent); }
   .dial .seg.none { stroke: var(--divider-color, rgba(127,127,127,.25)); }
   .dial .seg.past { opacity: .35; }
