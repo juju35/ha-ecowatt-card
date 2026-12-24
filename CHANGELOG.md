@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- The icon of the current level is centred in the middle of the dial, in both cards.
+
 ## 1.4.0 - 2026-12-24
 
 ### Features

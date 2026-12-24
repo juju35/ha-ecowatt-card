@@ -665,3 +665,12 @@ test("Japan: the source is chosen in the visual editor, which then lists only Ja
   assert.equal(Editor.defaults.source, "ecowatt");
   assert.ok(ew.STRINGS.en.area_helper);
 });
+
+test("the dial: the rule that spreads its drawing leaves the icon of the level centred", async () => {
+  for (const Card of [EcoWattCard, EcoWattMiniCard]) {
+    const html = (await mount({}, "default", Card)).card.shadowRoot.innerHTML;
+    assert.match(html, /<div class="core [^"]*"><svg class="icon/);
+    assert.match(html, /\.dial > svg \{ position: absolute;/);
+    assert.doesNotMatch(html, /\.dial svg \{/);
+  }
+});
