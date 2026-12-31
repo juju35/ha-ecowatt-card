@@ -12,6 +12,9 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-ecowatt-card/main/images/icon.svg" alt="EcoWatt Card" width="120"></p>
 
+<p align="center">💛 <b>Free and open source.</b> Support my work with a coffee or a <a href="https://github.com/juju35/ha-ecowatt-card">star on GitHub ⭐</a><br>
+<a href="https://buymeacoffee.com/julienstep9"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="36"></a></p>
+
 <p align="center">
   <a href="https://www.monecowatt.fr"><img src="https://raw.githubusercontent.com/juju35/ha-ecowatt-card/main/images/rte_ecowatt.png" alt="RTE EcoWatt" width="64"></a>&nbsp;&nbsp;
   <a href="https://www.myelectricaldata.fr"><img src="https://raw.githubusercontent.com/juju35/ha-ecowatt-card/main/images/myelectricaldata.png" alt="MyElectricalData" width="64"></a>&nbsp;&nbsp;
