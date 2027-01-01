@@ -54,6 +54,7 @@ export default {
   show_title: "Vis titel",
   show_subtitle: "Vis undertitel",
   no_registry: "Dette kort kræver Home Assistant 2024.8 eller nyere.",
+  animations: "Animationer",
   illustration: "Animeret illustration",
   illustration_theme: "Illustrationens tema",
   theme_auto: "Automatisk (følger temaet)",

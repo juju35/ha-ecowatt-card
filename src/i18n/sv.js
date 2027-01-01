@@ -54,6 +54,7 @@ export default {
   show_title: "Visa titel",
   show_subtitle: "Visa undertitel",
   no_registry: "Det här kortet kräver Home Assistant 2024.8 eller senare.",
+  animations: "Animationer",
   illustration: "Animerad illustration",
   illustration_theme: "Illustrationens tema",
   theme_auto: "Automatiskt (följer temat)",
