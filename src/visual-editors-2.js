@@ -12,6 +12,7 @@ export class EcoWattCardEditor extends EditorBase {
   static get toggles() {
     return [
       ["illustration", true],
+      ["animations", true],
       ["show_title", true],
       ["show_subtitle", true],
       ["show_hours", true],

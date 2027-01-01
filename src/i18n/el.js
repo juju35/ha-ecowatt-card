@@ -54,6 +54,7 @@ export default {
   show_title: "Εμφάνιση τίτλου",
   show_subtitle: "Εμφάνιση υπότιτλου",
   no_registry: "Αυτή η κάρτα απαιτεί Home Assistant 2024.8 ή νεότερο.",
+  animations: "Κινούμενα σχέδια",
   illustration: "Κινούμενη εικονογράφηση",
   illustration_theme: "Θέμα εικονογράφησης",
   theme_auto: "Αυτόματο (ακολουθεί το θέμα)",

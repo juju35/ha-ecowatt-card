@@ -54,6 +54,7 @@ export default {
   show_title: "Cím megjelenítése",
   show_subtitle: "Alcím megjelenítése",
   no_registry: "Ehhez a kártyához Home Assistant 2024.8 vagy újabb szükséges.",
+  animations: "Animációk",
   illustration: "Animált illusztráció",
   illustration_theme: "Az illusztráció témája",
   theme_auto: "Automatikus (a témát követi)",

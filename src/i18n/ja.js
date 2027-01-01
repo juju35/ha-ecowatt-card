@@ -54,6 +54,7 @@ export default {
   show_title: "タイトルを表示",
   show_subtitle: "サブタイトルを表示",
   no_registry: "このカードには Home Assistant 2024.8 以降が必要です。",
+  animations: "アニメーション",
   illustration: "アニメーションのイラスト",
   illustration_theme: "イラストのテーマ",
   theme_auto: "自動（テーマに合わせる）",
